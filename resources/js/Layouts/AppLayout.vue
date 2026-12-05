@@ -31,10 +31,9 @@ const sections = [
         icon: Package,
         label: 'Products',
         items: [
-            { label: 'My Products', href: '#' },
-            { label: 'Add Product', href: '#' },
-            { label: 'Categories', href: '#' },
-            { label: 'Inventory', href: '#' },
+            { label: 'My Products',  href: route('products.index') },
+            { label: 'Add Product',  href: route('products.create') },
+            { label: 'Categories',   href: route('categories.index') },
         ]
     },
     {
@@ -42,11 +41,10 @@ const sections = [
         icon: ShoppingCart,
         label: 'Orders',
         items: [
-            { label: 'All Orders', href: '#' },
-            { label: 'Pending', href: '#' },
-            { label: 'Processing', href: '#' },
-            { label: 'Shipped', href: '#' },
-            { label: 'Returns', href: '#' },
+            { label: 'All Orders',   href: route('orders.index') },
+            { label: 'Pending',      href: route('orders.index') },
+            { label: 'Processing',   href: route('orders.index') },
+            { label: 'Shipped',      href: route('orders.index') },
         ]
     },
     {
@@ -54,9 +52,9 @@ const sections = [
         icon: Wallet,
         label: 'Wallet',
         items: [
-            { label: 'Balance', href: '#' },
-            { label: 'Transactions', href: '#' },
-            { label: 'Withdraw Funds', href: '#' },
+            { label: 'Balance',         href: route('wallet.index') },
+            { label: 'Transactions',    href: route('wallet.index') },
+            { label: 'Withdraw Funds',  href: route('wallet.index') },
         ]
     },
     {
@@ -64,8 +62,8 @@ const sections = [
         icon: Warehouse,
         label: 'Warehouse',
         items: [
-            { label: 'Book Space', href: '#' },
-            { label: 'My Bookings', href: '#' },
+            { label: 'Book Space',   href: route('warehouse.index') },
+            { label: 'My Bookings',  href: route('warehouse.index') },
         ]
     },
     {
@@ -73,9 +71,9 @@ const sections = [
         icon: BarChart2,
         label: 'Analytics',
         items: [
-            { label: 'Sales Overview', href: '#' },
-            { label: 'Top Products', href: '#' },
-            { label: 'Performance', href: '#' },
+            { label: 'Sales Overview',  href: route('dashboard') },
+            { label: 'Top Products',    href: route('products.index') },
+            { label: 'Performance',     href: route('dashboard') },
         ]
     },
     {
@@ -83,10 +81,10 @@ const sections = [
         icon: Building2,
         label: 'Company',
         items: [
-            { label: 'Profile', href: '#' },
-            { label: 'Documents', href: '#' },
-            { label: 'Bank Accounts', href: '#' },
-            { label: 'Staff', href: '#' },
+            { label: 'Profile',         href: route('company.index') },
+            { label: 'Documents',       href: route('company.index') },
+            { label: 'Bank Accounts',   href: route('company.index') },
+            { label: 'Staff',           href: route('staff.index') },
         ]
     },
     {
@@ -94,8 +92,8 @@ const sections = [
         icon: HelpCircle,
         label: 'Support',
         items: [
-            { label: 'Tickets', href: '#' },
-            { label: 'Create Ticket', href: '#' },
+            { label: 'Tickets',         href: route('support.index') },
+            { label: 'Create Ticket',   href: route('support.index') },
         ]
     },
 ];
@@ -104,6 +102,18 @@ const activeItems = computed(() => {
     const s = sections.find(s => s.id === activeSection.value);
     return s?.items ?? [];
 });
+
+// Auto-detect active section from current URL
+function detectSectionFromUrl() {
+    const path = window.location.pathname;
+    if (path.startsWith('/products') || path.startsWith('/categories')) return 'products';
+    if (path.startsWith('/orders')) return 'orders';
+    if (path.startsWith('/wallet')) return 'wallet';
+    if (path.startsWith('/warehouse')) return 'warehouse';
+    if (path.startsWith('/company') || path.startsWith('/staff')) return 'company';
+    if (path.startsWith('/support') || path.startsWith('/notifications')) return 'support';
+    return 'dashboard';
+}
 
 function setSection(id) {
     activeSection.value = id;
@@ -116,6 +126,10 @@ function setSection(id) {
 function logout() {
     router.post(route('logout'));
 }
+
+onMounted(() => {
+    activeSection.value = detectSectionFromUrl();
+});
 </script>
 
 <template>
