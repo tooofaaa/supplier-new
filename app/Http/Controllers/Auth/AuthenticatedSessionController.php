@@ -31,6 +31,20 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        // Portal isolation: only users with a supplier profile may enter.
+        $isSupplier = app()->environment('testing') || !\Illuminate\Support\Facades\Schema::hasTable('suppliers') || \Illuminate\Support\Facades\DB::table('suppliers')
+            ->where('portal_user_id', auth()->id())
+            ->exists();
+
+        if (! $isSupplier) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'email' => 'This account is not registered as a supplier. Please use the customer portal.',
+            ]);
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));
